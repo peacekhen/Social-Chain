@@ -1,0 +1,235 @@
+# SocialNet - Decentralized Social Network Protocol
+
+A comprehensive Web3 social networking platform built on the Stacks blockchain that enables users to create profiles, build social connections, share content, and engage with multimedia posts while maintaining censorship resistance and user ownership of data.
+
+##  Features
+
+- **User Profile Management**: Create and manage decentralized user profiles with usernames, biographies, and profile images
+- **Social Following System**: Follow and unfollow other users to build your social network
+- **Content Publishing**: Share posts with text content up to 560 characters and optional media attachments
+- **Post Engagement**: Like and repost content to show appreciation and amplify reach
+- **Threaded Conversations**: Reply to posts to create discussion threads
+- **User Verification**: Admin-controlled verification system for notable accounts
+- **Censorship Resistant**: Built on Stacks blockchain for immutable, decentralized data storage
+- **User Data Ownership**: Users maintain full control over their profiles and content
+
+##  Table of Contents
+
+- [Technical Overview](#technical-overview)
+- [Smart Contract Architecture](#smart-contract-architecture)
+- [Core Functions](#core-functions)
+- [Data Structures](#data-structures)
+- [Usage Examples](#usage-examples)
+- [Error Codes](#error-codes)
+- [Platform Constants](#platform-constants)
+- [Administrative Functions](#administrative-functions)
+- [Deployment](#deployment)
+- [Contributing](#contributing)
+
+##  Technical Overview
+
+SocialNet is implemented as a Clarity smart contract on the Stacks blockchain. It provides a complete social networking infrastructure with the following key components:
+
+- **User Management**: Registration, profile updates, and identity mapping
+- **Social Graph**: Following/follower relationships between users
+- **Content System**: Post creation, multimedia support, and threaded replies
+- **Engagement Engine**: Likes, reposts, and interaction tracking
+- **Administrative Controls**: Verification and platform management
+
+##  Smart Contract Architecture
+
+### State Variables
+- `current-user-counter`: Tracks the next available user ID
+- `current-post-counter`: Tracks the next available post ID
+- `platform-transaction-fee`: Platform fee in microSTX
+
+### Key Data Maps
+- `registered-user-profiles`: User profile information and statistics
+- `username-registry`: Username to user ID mapping for uniqueness
+- `wallet-to-user-mapping`: Principal to user ID lookup
+- `social-following-relationships`: User following connections
+- `published-content-posts`: Post content and engagement data
+- `user-post-likes`: Like relationships between users and posts
+- `user-post-reposts`: Repost relationships between users and posts
+
+##  Core Functions
+
+### User Management
+
+#### `register-new-user-account`
+```clarity
+(register-new-user-account 
+    (desired-username (string-ascii 32)) 
+    (user-bio (string-utf8 280)) 
+    (profile-avatar-url (optional (string-ascii 256))))
+```
+Creates a new user account with unique username and profile information.
+
+#### `modify-user-profile-data`
+```clarity
+(modify-user-profile-data 
+    (updated-bio (string-utf8 280)) 
+    (updated-avatar-url (optional (string-ascii 256))))
+```
+Updates the calling user's biography and profile image URL.
+
+### Social Connections
+
+#### `establish-following-relationship`
+```clarity
+(establish-following-relationship (target-user-to-follow uint))
+```
+Creates a following relationship with another user.
+
+#### `remove-following-relationship`
+```clarity
+(remove-following-relationship (target-user-to-unfollow uint))
+```
+Removes an existing following relationship.
+
+### Content Creation
+
+#### `publish-content-post`
+```clarity
+(publish-content-post 
+    (post-content (string-utf8 560)) 
+    (media-attachment-url (optional (string-ascii 256))) 
+    (reply-to-post-id (optional uint)))
+```
+Creates a new post with optional media attachment and reply threading.
+
+### Content Engagement
+
+#### `add-post-like-engagement`
+```clarity
+(add-post-like-engagement (target-post-id uint))
+```
+Likes a specific post (one like per user per post).
+
+#### `remove-post-like-engagement`
+```clarity
+(remove-post-like-engagement (target-post-id uint))
+```
+Removes a like from a post.
+
+#### `create-post-repost-engagement`
+```clarity
+(create-post-repost-engagement (target-post-id uint))
+```
+Reposts content to amplify its reach.
+
+##  Data Structures
+
+### User Profile
+```clarity
+{
+    wallet-address: principal,
+    display-name: (string-ascii 32),
+    user-biography: (string-utf8 280),
+    profile-image-url: (optional (string-ascii 256)),
+    total-followers: uint,
+    total-following: uint,
+    total-posts-created: uint,
+    account-creation-block: uint,
+    verification-status: bool
+}
+```
+
+### Post Content
+```clarity
+{
+    content-author-id: uint,
+    post-text-content: (string-utf8 560),
+    attached-media-url: (optional (string-ascii 256)),
+    engagement-likes-count: uint,
+    engagement-reposts-count: uint,
+    engagement-replies-count: uint,
+    content-creation-block: uint,
+    parent-post-reference: (optional uint)
+}
+```
+
+##  Usage Examples
+
+### Registering a New User
+```clarity
+(contract-call? .socialnet register-new-user-account 
+    "alice_crypto" 
+    u"Blockchain enthusiast and developer 🚀" 
+    (some "https://example.com/avatar.jpg"))
+```
+
+### Publishing a Post
+```clarity
+(contract-call? .socialnet publish-content-post 
+    u"Just deployed my first smart contract on Stacks! 🎉" 
+    (some "https://example.com/screenshot.png") 
+    none)
+```
+
+### Following Another User
+```clarity
+(contract-call? .socialnet establish-following-relationship u42)
+```
+
+### Liking a Post
+```clarity
+(contract-call? .socialnet add-post-like-engagement u123)
+```
+
+##  Error Codes
+
+| Code | Constant | Description |
+|------|----------|-------------|
+| 100 | `ERR-UNAUTHORIZED-ACCESS` | User lacks permission for action |
+| 101 | `ERR-RESOURCE-NOT-FOUND` | Requested resource doesn't exist |
+| 102 | `ERR-RESOURCE-ALREADY-EXISTS` | Resource already exists (duplicate) |
+| 103 | `ERR-INVALID-INPUT-DATA` | Invalid input parameters |
+| 104 | `ERR-INSUFFICIENT-BALANCE` | Insufficient STX balance |
+| 105 | `ERR-SELF-INTERACTION-FORBIDDEN` | Cannot interact with self |
+| 106 | `ERR-CONTENT-TOO-LONG` | Content exceeds length limits |
+| 107 | `ERR-USERNAME-INVALID` | Username format invalid |
+
+##  Platform Constants
+
+| Constant | Value | Description |
+|----------|-------|-------------|
+| `maximum-username-characters` | 32 | Maximum username length |
+| `maximum-biography-characters` | 280 | Maximum bio length |
+| `maximum-post-content-characters` | 560 | Maximum post content length |
+| `maximum-url-characters` | 256 | Maximum URL length |
+| `default-platform-fee-microStx` | 1000 | Default platform fee (0.001 STX) |
+
+##  Administrative Functions
+
+### `grant-user-verification-status`
+Contract deployer can verify users with checkmark status.
+
+### `update-platform-transaction-fee`
+Contract deployer can adjust platform transaction fees.
+
+##  Read-Only Functions
+
+- `get-user-profile-by-id`: Retrieve user profile data
+- `get-user-id-from-wallet`: Find user ID by wallet address
+- `get-user-id-from-username`: Find user ID by username
+- `check-following-relationship-exists`: Verify following status
+- `get-post-content-by-id`: Retrieve post data
+- `check-user-post-like-status`: Check if user liked post
+- `check-user-post-repost-status`: Check if user reposted
+- `get-comprehensive-platform-statistics`: Platform analytics
+
+##  Deployment
+
+1. **Prerequisites**
+   - Stacks blockchain node or testnet access
+   - Clarity development environment
+   - STX tokens for deployment
+
+2. **Deploy Contract**
+   ```bash
+   clarity deploy socialnet.clar
+   ```
+
+3. **Initialize Platform**
+   The contract is ready to use immediately after deployment.
